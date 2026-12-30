@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.8] - 2026-12-30
+
+### Fixed
+- AnyIO host completion scheduling supports AnyIO 4.17 `try_run_sync_soon()` while retaining
+  `run_sync_soon()` for AnyIO 4.11–4.16 and third-party backends that implement the legacy method.
+
 ## [2.0.7] - 2026-11-09
 
 ### Changed

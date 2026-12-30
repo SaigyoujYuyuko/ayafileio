@@ -9,7 +9,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "ayafileio"
-version = "2.0.7"
+version = "2.0.8"
 description = "Cross-platform async file API for Python. Blazing fast like Shameimaru Aya."
 readme = "README.md"
 license = {text = "MIT"}
@@ -71,8 +71,9 @@ addopts = "-ra"
 
 [project.optional-dependencies]
 dev = [
-    "pytest",
+    "pytest>=9.2",
     "pytest-asyncio",
+    "ruff>=0.17.8",
     "aiofiles",
     "anyio>=4.11",
     "trio",
