@@ -53,3 +53,6 @@ test_small.bin
 
 # scratch
 temp/
+
+# Local release script
+/release.ps1
