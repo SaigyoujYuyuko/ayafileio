@@ -163,9 +163,11 @@ class _AnyIOHost:
 
     def call_soon_threadsafe(self, callback):
         try:
-            self._token.backend_class.run_sync_soon(
-                callback, (), self._token.native_token
-            )
+            backend = self._token.backend_class
+            if hasattr(backend, "try_run_sync_soon"):
+                backend.try_run_sync_soon(callback, (), self._token.native_token)
+            else:
+                backend.run_sync_soon(callback, (), self._token.native_token)
         except self._run_finished_error:
             self._closed = True
             raise

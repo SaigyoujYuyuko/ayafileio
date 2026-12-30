@@ -88,6 +88,44 @@ def test_anyio_host_uses_backend_neutral_scheduling():
     anyio.run(main)
 
 
+def test_anyio_host_supports_try_run_sync_soon_backend():
+    from anyio._core._exceptions import RunFinishedError
+    from ayafileio import _host
+
+    calls = []
+
+    class TryBackend:
+        @classmethod
+        def try_run_sync_soon(cls, function, args, token):
+            calls.append((function, args, token))
+            function(*args)
+
+    class ClosedTryBackend:
+        @classmethod
+        def try_run_sync_soon(cls, function, args, token):
+            raise RunFinishedError
+
+    async def main():
+        native_token = object()
+        token = anyio.lowlevel.EventLoopToken(TryBackend, native_token)
+        host = _host._AnyIOHost(anyio, token, RunFinishedError)
+        future = host.create_future()
+        host.call_soon_threadsafe(lambda: future.set_result(13))
+        assert await future == 13
+        assert calls[0][2] is native_token
+
+        closed = _host._AnyIOHost(
+            anyio,
+            anyio.lowlevel.EventLoopToken(ClosedTryBackend, object()),
+            RunFinishedError,
+        )
+        with pytest.raises(RunFinishedError):
+            closed.call_soon_threadsafe(lambda: None)
+        assert closed.is_closed()
+
+    anyio.run(main)
+
+
 def test_helpers_can_use_generic_anyio_backend(monkeypatch):
     from ayafileio import _host
 
